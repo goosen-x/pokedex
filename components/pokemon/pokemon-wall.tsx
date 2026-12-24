@@ -15,22 +15,51 @@ const artwork = (id: number, style: ImageStyle) => ({
   sizes: '(min-width: 50rem) 13vw, 90px',
 });
 
-/** Pokemon that fly past during a sharp flick leave the screen before this and are not requested. */
-const SETTLE_MS = 120;
+/** The server lets one visitor make 30 requests per second, so the wall asks for 25 pictures at most. */
+const PACE_MS = 40;
+const RETRIES = 3;
+
+type Job = () => void;
 
 const requested = new Set<string>();
+const visible: Job[] = [];
+const ahead: Job[] = [];
+let running = false;
+
+function runNext() {
+  const job = visible.shift() ?? ahead.shift();
+  running = Boolean(job);
+  if (!job) return;
+  job();
+  setTimeout(runNext, PACE_MS);
+}
+
+/** Returns a function that takes the job back, for Pokemon that left the screen before their turn. */
+function enqueue(queue: Job[], job: Job) {
+  queue.push(job);
+  if (!running) {
+    running = true;
+    setTimeout(runNext, 0);
+  }
+  return () => {
+    const index = queue.indexOf(job);
+    if (index >= 0) queue.splice(index, 1);
+  };
+}
 
 /** Load the pictures around a visible one, so they are ready before the wall gets there. */
 function preloadAround(index: number, count: number, shift: number, style: ImageStyle) {
   for (const [column, row] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const id = itemAt(index + column, row, count, shift) + 1;
-    const { props } = getImageProps(artwork(id, style));
-    if (requested.has(props.src)) continue;
-    requested.add(props.src);
-    const image = new window.Image();
-    image.sizes = props.sizes ?? '';
-    image.srcset = props.srcSet ?? '';
-    image.src = props.src;
+    enqueue(ahead, () => {
+      const { props } = getImageProps(artwork(id, style));
+      if (requested.has(props.src)) return;
+      requested.add(props.src);
+      const image = new window.Image();
+      image.sizes = props.sizes ?? '';
+      image.srcset = props.srcSet ?? '';
+      image.src = props.src;
+    });
   }
 }
 
@@ -41,28 +70,37 @@ interface ArtworkProps {
 }
 
 function Artwork({ id, style, onReady }: ArtworkProps) {
-  const [settled, setSettled] = useState(false);
+  const key = getImageProps(artwork(id, style)).props.src;
+  // A picture that was asked for before comes from the browser cache and does not wait
+  const [started, setStarted] = useState(() => requested.has(key));
   const [loaded, setLoaded] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
-    return () => clearTimeout(timer);
-  }, []);
+    if (started) return;
+    return enqueue(visible, () => {
+      requested.add(key);
+      setStarted(true);
+    });
+  }, [key, started]);
 
-  function show() {
-    if (loaded) return;
-    setLoaded(true);
-    onReady();
-  }
-
-  if (!settled) return null;
+  if (!started) return null;
 
   return (
     <Image
+      key={attempt}
       {...artwork(id, style)}
       alt=""
       loading="eager"
-      onLoad={show}
+      onLoad={() => {
+        setLoaded(true);
+        onReady();
+      }}
+      onError={() => {
+        if (attempt < RETRIES) {
+          setTimeout(() => setAttempt(attempt + 1), 1500 * (attempt + 1));
+        }
+      }}
       data-loaded={loaded || undefined}
       className="scale-75 opacity-0 transition-[opacity,scale] duration-500 ease-out data-loaded:scale-100 data-loaded:opacity-100 motion-reduce:transition-none"
     />
