@@ -22,7 +22,7 @@ export function CTABanner() {
 
         <div className="relative z-10 text-center text-white">
           <h2 className="text-2xl xs:text-3xl sm:text-4xl font-bold">
-            Ready to Catch 'Em All?
+            Ready to Catch &apos;Em All?
           </h2>
           <p className="mt-4 text-white/80 max-w-xl mx-auto">
             Start your Pokemon journey today. Explore the complete Pokedex,

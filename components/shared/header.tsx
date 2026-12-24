@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -40,26 +40,15 @@ const landingNavLinks = [
 ];
 
 export function Header({ variant = 'default' }: HeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  // The menu belongs to the page it was opened on, so it closes on the way to another page
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const mobileMenuOpen = menuPath === pathname;
+  const setMobileMenuOpen = (open: boolean) => setMenuPath(open ? pathname : null);
   const isLanding = variant === 'landing';
 
   const { pokemon1, pokemon2, setIsOpen } = useCompareStore();
   const compareCount = [pokemon1, pokemon2].filter(Boolean).length;
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
 
   const navLinks = isLanding ? landingNavLinks : appNavLinks;
 

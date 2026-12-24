@@ -15,8 +15,6 @@ import { EvolutionChain } from './evolution-chain';
 import {
   formatPokemonName,
   formatPokemonId,
-  formatHeightImperial,
-  formatWeightImperial,
   formatHeight,
   formatWeight,
   getEnglishGenus,

@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { POKEMON_TYPES, TYPE_COLORS, TYPE_BG_COLORS, type PokemonTypeName } from '@/lib/types/pokemon';
+import { POKEMON_TYPES, TYPE_BG_COLORS, type PokemonTypeName } from '@/lib/types/pokemon';
 import { staggerContainer, staggerItem, cardHover } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 
