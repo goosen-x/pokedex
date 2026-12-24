@@ -89,6 +89,9 @@ stores/                → filter-store, compare-store, quiz-store (Zustand)
 
 ### API
 - All API calls go through `lib/api/pokeapi.ts`
+- `getPokemon()` and its neighbours keep only the fields the site shows. The full answer of PokeAPI weighs hundreds of kilobytes and would land in the HTML of the page, so add a field there only when a component needs it
+- Pokemon data never changes: `staleTime: Infinity` in the browser, a month on the server (`lib/prefetch-pokemon.ts`)
+- In grids use `HoverLink`, not `Link`: a plain link loads its page as soon as it is visible
 - Use React Query hooks for data fetching
 - Handle loading and error states
 
@@ -105,6 +108,10 @@ npm run build    # Production build
 npm run start    # Start production
 npm run lint     # ESLint check
 ```
+
+## Build and deploy
+
+GitHub Actions (`.github/workflows/build.yml`) checks types, builds the site and pushes the image to `ghcr.io/goosen-x/pokedex` after a push to `main`. Then `ssh goosen /root/pokedex/deploy/deploy.sh` downloads the image and restarts the site. Resized pictures and answers of PokeAPI live in a Docker volume and survive a deploy.
 
 ## Adding shadcn/ui Components
 

@@ -1,0 +1,22 @@
+# Сайт на сервере goosen, запускает deploy/deploy.sh
+name: pokedex
+services:
+  app:
+    image: ghcr.io/goosen-x/pokedex:${TAG:-latest}
+    container_name: pokedex
+    restart: unless-stopped
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:3030:3030"
+    volumes:
+      # готовые размеры картинок и ответы PokeAPI: без тома каждая выкладка начинала бы с пустого кэша
+      - cache:/app/.next/cache
+
+volumes:
+  cache:
+
+# у ens3 на goosen MTU 1450: с сетью 1500 запросы к GitHub (картинки покемонов) из контейнера виснут
+networks:
+  default:
+    driver_opts:
+      com.docker.network.driver.mtu: "1450"
