@@ -11,6 +11,8 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Only the chart tooltip uses it, so the browser loads it when it gets there
+  preload: false,
 });
 
 export const metadata: Metadata = {

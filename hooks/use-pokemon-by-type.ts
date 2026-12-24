@@ -1,13 +1,13 @@
 'use client';
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { getPokemonByType, getPokemon } from '@/lib/api/pokeapi';
-import type { Pokemon, PokemonTypeName } from '@/lib/types/pokemon';
+import { getPokemonByType, getPokemonSummary } from '@/lib/api/pokeapi';
+import type { PokemonSummary, PokemonTypeName } from '@/lib/types/pokemon';
 
 const POKEMON_PER_PAGE = 24;
 
 interface UsePokemonByTypeResult {
-  pokemon: Pokemon[];
+  pokemon: PokemonSummary[];
   isLoading: boolean;
   isError: boolean;
   error: Error | null;
@@ -23,7 +23,7 @@ export function usePokemonByType(type: PokemonTypeName | null): UsePokemonByType
     queryKey: ['pokemon-type-list', type],
     queryFn: () => getPokemonByType(type!),
     enabled: !!type,
-    staleTime: 1000 * 60 * 30, // 30 минут — список типов меняется редко
+    staleTime: Infinity, // список типов не меняется
   });
 
   const pokemonNames = typeListQuery.data ?? [];
@@ -48,7 +48,7 @@ export function usePokemonByType(type: PokemonTypeName | null): UsePokemonByType
 
       // Загружаем детали каждого покемона
       const pokemonDetails = await Promise.all(
-        pageNames.map((name) => getPokemon(name))
+        pageNames.map((name) => getPokemonSummary(name))
       );
 
       const nextOffset = endIndex < pokemonNames.length ? endIndex : null;
@@ -61,7 +61,7 @@ export function usePokemonByType(type: PokemonTypeName | null): UsePokemonByType
     getNextPageParam: (lastPage) => lastPage.nextOffset,
     initialPageParam: 0,
     enabled: !!type && pokemonNames.length > 0, // Запрос только после загрузки списка
-    staleTime: 1000 * 60 * 10, // 10 минут
+    staleTime: Infinity,
   });
 
   // Собираем всех покемонов из всех страниц

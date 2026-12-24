@@ -1,11 +1,37 @@
+import { unstable_cache } from 'next/cache';
 import { QueryClient } from '@tanstack/react-query';
-import { getPokemonList, getPokemon, getPokemonSpecies, getEvolutionChain, extractEvolutionChainId } from '@/lib/api/pokeapi';
-import type { Pokemon } from '@/lib/types/pokemon';
+import {
+  getPokemonList,
+  getPokemon,
+  getPokemonSummary,
+  getPokemonSpecies,
+  getEvolutionChain,
+  extractEvolutionChainId,
+} from '@/lib/api/pokeapi';
+import type { PokemonSummary } from '@/lib/types/pokemon';
 
 const POKEMON_PER_PAGE = 24;
 
+/** Данные покемонов не меняются: сервер спрашивает PokeAPI о каждом раз в месяц, а не при каждом открытии страницы */
+const MONTH = 60 * 60 * 24 * 30;
+
+const cachedPokemon = unstable_cache(getPokemon, ['pokemon-1'], { revalidate: MONTH });
+const cachedSpecies = unstable_cache(getPokemonSpecies, ['pokemon-species-1'], { revalidate: MONTH });
+const cachedEvolution = unstable_cache(getEvolutionChain, ['evolution-chain-1'], { revalidate: MONTH });
+
+/** Готовая страница живёт столько, сколько самый недолгий кэш внутри неё: здесь минуту */
+const keepForMinute = unstable_cache(async () => true, ['pokemon-failed'], { revalidate: 60 });
+
+/**
+ * PokeAPI не ответил: браузер загрузит данные сам, но страницу без них нельзя хранить месяц
+ */
+async function forgetIfFailed(queryClient: QueryClient) {
+  const queries = queryClient.getQueryCache().getAll();
+  if (queries.some((query) => query.state.status !== 'success')) await keepForMinute();
+}
+
 interface PokemonPage {
-  pokemon: Pokemon[];
+  pokemon: PokemonSummary[];
   nextOffset: number | null;
 }
 
@@ -17,7 +43,7 @@ export async function prefetchPokemonList(queryClient: QueryClient) {
 
       // Fetch details for each Pokemon in parallel with batching
       const pokemonDetails = await Promise.all(
-        listResponse.results.map((item) => getPokemon(item.name))
+        listResponse.results.map((item) => getPokemonSummary(item.name))
       );
 
       return {
@@ -29,37 +55,37 @@ export async function prefetchPokemonList(queryClient: QueryClient) {
     getNextPageParam: (lastPage: PokemonPage) => lastPage.nextOffset,
     pages: 1, // Only prefetch first page
   });
+
+  await forgetIfFailed(queryClient);
 }
 
 export async function prefetchPokemonDetail(queryClient: QueryClient, id: string | number) {
   // Prefetch pokemon data, species, and evolution chain in parallel
   const pokemonPromise = queryClient.prefetchQuery({
     queryKey: ['pokemon', id],
-    queryFn: () => getPokemon(id),
-    staleTime: 1000 * 60 * 10,
+    queryFn: () => cachedPokemon(id),
   });
 
   const speciesPromise = queryClient.prefetchQuery({
     queryKey: ['pokemon-species', id],
     queryFn: async () => {
-      const species = await getPokemonSpecies(id);
+      const species = await cachedSpecies(id);
 
       // Also prefetch evolution chain
-      if (species.evolution_chain?.url) {
-        const evolutionId = extractEvolutionChainId(species.evolution_chain.url);
-        if (evolutionId) {
-          await queryClient.prefetchQuery({
-            queryKey: ['evolution-chain', evolutionId],
-            queryFn: () => getEvolutionChain(evolutionId),
-            staleTime: 1000 * 60 * 10,
-          });
-        }
+      const evolutionId = species.evolution_chain
+        ? extractEvolutionChainId(species.evolution_chain.url)
+        : 0;
+      if (evolutionId) {
+        await queryClient.prefetchQuery({
+          queryKey: ['evolution-chain', evolutionId],
+          queryFn: () => cachedEvolution(evolutionId),
+        });
       }
 
       return species;
     },
-    staleTime: 1000 * 60 * 10,
   });
 
   await Promise.all([pokemonPromise, speciesPromise]);
+  await forgetIfFailed(queryClient);
 }

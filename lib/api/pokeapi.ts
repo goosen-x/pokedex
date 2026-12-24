@@ -2,7 +2,9 @@ import type {
   Pokemon,
   PokemonListResponse,
   PokemonSpecies,
+  PokemonSummary,
   EvolutionChain,
+  EvolutionChainLink,
   PokemonTypeName,
 } from '@/lib/types/pokemon';
 
@@ -49,7 +51,29 @@ export async function getPokemon(idOrName: string | number): Promise<Pokemon> {
     throw new Error(`Failed to fetch pokemon: ${idOrName}`);
   }
 
-  return response.json();
+  const data: Pokemon = await response.json();
+
+  return {
+    id: data.id,
+    name: data.name,
+    height: data.height,
+    weight: data.weight,
+    types: data.types.map(({ type }) => ({ type: { name: type.name } })),
+    stats: data.stats.map(({ base_stat, stat }) => ({ base_stat, stat: { name: stat.name } })),
+    abilities: data.abilities.map(({ ability, is_hidden }) => ({
+      ability: { name: ability.name },
+      is_hidden,
+    })),
+    moves: data.moves.map(({ move }) => ({ move: { name: move.name } })),
+  };
+}
+
+/**
+ * Получить имя и типы покемона: больше карточке в списке не нужно
+ */
+export async function getPokemonSummary(idOrName: string | number): Promise<PokemonSummary> {
+  const { id, name, types } = await getPokemon(idOrName);
+  return { id, name, types };
 }
 
 /**
@@ -99,7 +123,20 @@ export async function getPokemonSpecies(
     throw new Error(`Failed to fetch pokemon species: ${idOrName}`);
   }
 
-  return response.json();
+  const data: PokemonSpecies = await response.json();
+  // Сайт на английском, показываем первое описание и первую категорию
+  const text = data.flavor_text_entries.find((entry) => entry.language.name === 'en');
+  const genus = data.genera.find((entry) => entry.language.name === 'en');
+
+  return {
+    evolution_chain: data.evolution_chain && { url: data.evolution_chain.url },
+    flavor_text_entries: text ? [{ flavor_text: text.flavor_text, language: { name: 'en' } }] : [],
+    genera: genus ? [{ genus: genus.genus, language: { name: 'en' } }] : [],
+    gender_rate: data.gender_rate,
+    egg_groups: data.egg_groups.map(({ name }) => ({ name })),
+    hatch_counter: data.hatch_counter,
+    capture_rate: data.capture_rate,
+  };
 }
 
 /**
@@ -126,7 +163,24 @@ export async function getEvolutionChain(id: number): Promise<EvolutionChain> {
     throw new Error(`Failed to fetch evolution chain: ${id}`);
   }
 
-  return response.json();
+  const data: EvolutionChain = await response.json();
+  return { chain: pickLink(data.chain) };
+}
+
+/** Из условий эволюции сайт показывает только первое */
+function pickLink(link: EvolutionChainLink): EvolutionChainLink {
+  return {
+    species: { name: link.species.name, url: link.species.url },
+    evolution_details: link.evolution_details
+      .slice(0, 1)
+      .map(({ min_level, trigger, item, min_happiness }) => ({
+        min_level,
+        trigger: { name: trigger.name },
+        item: item && { name: item.name },
+        min_happiness,
+      })),
+    evolves_to: link.evolves_to.map(pickLink),
+  };
 }
 
 /**

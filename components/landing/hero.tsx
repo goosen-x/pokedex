@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight, Gamepad2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,19 +57,13 @@ export function Hero() {
       </div>
 
       {/* Running Pikachu */}
-      <motion.img
+      {/* eslint-disable-next-line @next/next/no-img-element -- an animated GIF is served as it is */}
+      <img
         src="/pikachu-run.gif"
         alt="Running Pikachu"
-        className="absolute bottom-2 sm:bottom-4 left-0 z-10 pointer-events-none w-20 sm:w-24 h-auto pixelated"
-        animate={{
-          x: ['-80px', 'calc(100vw + 80px)'],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: 'linear',
-          repeatDelay: 3,
-        }}
+        width={500}
+        height={357}
+        className="animate-pikachu-run absolute bottom-2 sm:bottom-4 left-0 z-10 pointer-events-none w-20 sm:w-24 h-auto pixelated"
       />
     </section>
   );

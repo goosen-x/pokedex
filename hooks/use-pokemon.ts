@@ -9,6 +9,12 @@ import {
 } from '@/lib/api/pokeapi';
 import type { Pokemon, PokemonSpecies, EvolutionChain } from '@/lib/types/pokemon';
 
+/**
+ * Данные покемона не меняются, поэтому не устаревают: иначе браузер заново запрашивал бы
+ * у PokeAPI всё, что уже пришло вместе с готовой страницей.
+ */
+const staleTime = Infinity;
+
 interface UsePokemonResult {
   pokemon: Pokemon | undefined;
   species: PokemonSpecies | undefined;
@@ -28,7 +34,7 @@ export function usePokemon(idOrName: string | number): UsePokemonResult {
   } = useQuery({
     queryKey: ['pokemon', idOrName],
     queryFn: () => getPokemon(idOrName),
-    staleTime: 1000 * 60 * 10,
+    staleTime,
   });
 
   // Загрузка данных о виде
@@ -40,11 +46,11 @@ export function usePokemon(idOrName: string | number): UsePokemonResult {
   } = useQuery({
     queryKey: ['pokemon-species', idOrName],
     queryFn: () => getPokemonSpecies(idOrName),
-    staleTime: 1000 * 60 * 10,
+    staleTime,
   });
 
   // Загрузка цепочки эволюции
-  const evolutionChainId = species
+  const evolutionChainId = species?.evolution_chain
     ? extractEvolutionChainId(species.evolution_chain.url)
     : 0;
 
@@ -57,7 +63,7 @@ export function usePokemon(idOrName: string | number): UsePokemonResult {
     queryKey: ['evolution-chain', evolutionChainId],
     queryFn: () => getEvolutionChain(evolutionChainId),
     enabled: evolutionChainId > 0,
-    staleTime: 1000 * 60 * 10,
+    staleTime,
   });
 
   const isLoading = isPokemonLoading || isSpeciesLoading || isEvolutionLoading;

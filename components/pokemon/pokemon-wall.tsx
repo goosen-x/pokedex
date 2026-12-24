@@ -13,7 +13,8 @@ const artwork = (id: number, style: ImageStyle) => ({
   alt: '',
   width: 512,
   height: 512,
-  sizes: '(min-width: 50rem) 13vw, 90px',
+  // 76% of the cell of InfiniteGrid: clamp(7rem, 16cqi, 13rem)
+  sizes: '(min-width: 1300px) 158px, (min-width: 700px) 12.2vw, 85px',
 });
 
 /** The server lets one visitor make 30 requests per second, so the wall asks for 25 pictures at most. */
@@ -82,13 +83,15 @@ interface ArtworkProps {
   id: number;
   style: ImageStyle;
   pause: number;
+  /** Already in the HTML: the browser loads it together with the page, before any script */
+  first?: boolean;
   onReady?: () => void;
 }
 
-function Artwork({ id, style, pause, onReady }: ArtworkProps) {
+function Artwork({ id, style, pause, first = false, onReady }: ArtworkProps) {
   const key = getImageProps(artwork(id, style)).props.src;
   // A picture that was asked for before comes from the browser cache and does not wait
-  const [started, setStarted] = useState(() => requested.has(key));
+  const [started, setStarted] = useState(() => first || requested.has(key));
   const [loaded, setLoaded] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -110,7 +113,7 @@ function Artwork({ id, style, pause, onReady }: ArtworkProps) {
       key={attempt}
       {...artwork(id, style)}
       alt=""
-      loading="eager"
+      {...(first ? { priority: true } : { loading: 'eager' })}
       onLoad={() => {
         setLoaded(true);
         onReady?.();
@@ -120,7 +123,7 @@ function Artwork({ id, style, pause, onReady }: ArtworkProps) {
           setTimeout(() => setAttempt(attempt + 1), 1500 * (attempt + 1));
         }
       }}
-      data-loaded={loaded || undefined}
+      data-loaded={first || loaded || undefined}
       className="scale-75 opacity-0 transition-[opacity,scale] duration-500 ease-out data-loaded:scale-100 data-loaded:opacity-100 motion-reduce:transition-none"
     />
   );
@@ -132,6 +135,10 @@ function useWallItems(count: number, names?: string[]) {
 
   return useMemo(() => {
     const shift = rowShift(count);
+    // Nine cells in the middle are visible on any screen
+    const middle = new Set(
+      names && [-1, 0, 1].flatMap((row) => [-1, 0, 1].map((column) => itemAt(column, row, count, shift)))
+    );
     return Array.from({ length: count }, (_, index) => ({
       id: String(index + 1),
       label: names ? formatPokemonName(names[index]) : '',
@@ -142,6 +149,7 @@ function useWallItems(count: number, names?: string[]) {
           id={index + 1}
           style={style}
           pause={names ? PACE_MS : BACKDROP_PACE_MS}
+          first={middle.has(index)}
           onReady={names && (() => preloadAround(index, count, shift, style))}
         />
       ),

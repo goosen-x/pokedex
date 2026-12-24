@@ -12,97 +12,62 @@ export interface PokemonListItem {
   url: string;
 }
 
-export interface Pokemon {
+/** Что нужно карточке в списке */
+export interface PokemonSummary {
   id: number;
   name: string;
+  types: PokemonTypeSlot[];
+}
+
+/**
+ * Поля PokeAPI, которые показывает сайт. Полный ответ весит сотни килобайт и целиком
+ * попадал бы в HTML страницы, поэтому лишнее отбрасывает lib/api/pokeapi.ts.
+ */
+export interface Pokemon extends PokemonSummary {
   height: number;
   weight: number;
-  base_experience: number;
-  sprites: PokemonSprites;
-  types: PokemonTypeSlot[];
   stats: PokemonStat[];
   abilities: PokemonAbility[];
   moves: PokemonMove[];
 }
 
-export interface PokemonSprites {
-  front_default: string | null;
-  front_shiny: string | null;
-  back_default: string | null;
-  back_shiny: string | null;
-  other?: {
-    'official-artwork'?: {
-      front_default: string | null;
-      front_shiny: string | null;
-    };
-    dream_world?: {
-      front_default: string | null;
-    };
-    home?: {
-      front_default: string | null;
-      front_shiny: string | null;
-    };
-  };
-}
-
 export interface PokemonTypeSlot {
-  slot: number;
-  type: PokemonType;
-}
-
-export interface PokemonType {
-  name: string;
-  url: string;
+  type: {
+    name: string;
+  };
 }
 
 export interface PokemonStat {
   base_stat: number;
-  effort: number;
   stat: {
     name: string;
-    url: string;
   };
 }
 
 export interface PokemonAbility {
   ability: {
     name: string;
-    url: string;
   };
   is_hidden: boolean;
-  slot: number;
 }
 
 export interface PokemonMove {
   move: {
     name: string;
-    url: string;
   };
 }
 
 // Species и Evolution
 export interface PokemonSpecies {
-  id: number;
-  name: string;
   evolution_chain: {
     url: string;
-  };
+  } | null;
   flavor_text_entries: FlavorTextEntry[];
   genera: Genus[];
-  color: {
-    name: string;
-  };
-  habitat: {
-    name: string;
-  } | null;
-  generation: {
-    name: string;
-  };
   // Breeding data
   gender_rate: number; // -1 = genderless, 0-8 (female = rate/8 * 100%)
   egg_groups: {
     name: string;
-    url: string;
   }[];
   hatch_counter: number;
   capture_rate: number;
@@ -111,9 +76,6 @@ export interface PokemonSpecies {
 export interface FlavorTextEntry {
   flavor_text: string;
   language: {
-    name: string;
-  };
-  version: {
     name: string;
   };
 }
@@ -126,7 +88,6 @@ export interface Genus {
 }
 
 export interface EvolutionChain {
-  id: number;
   chain: EvolutionChainLink;
 }
 
@@ -147,13 +108,7 @@ export interface EvolutionDetail {
   item: {
     name: string;
   } | null;
-  held_item: {
-    name: string;
-  } | null;
   min_happiness: number | null;
-  min_beauty: number | null;
-  min_affection: number | null;
-  time_of_day: string;
 }
 
 // Типы покемонов для цветов

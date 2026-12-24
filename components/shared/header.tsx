@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sheet';
 import { useCompareStore } from '@/stores/compare-store';
 import { ImageStyleToggle } from '@/components/shared/image-style-toggle';
-import { CompareDialog } from '@/components/pokemon/compare-dialog';
+import { CompareDialogLazy } from '@/components/pokemon/compare-dialog-lazy';
 import { cn } from '@/lib/utils';
 
 interface HeaderProps {
@@ -149,7 +149,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
         </header>
 
         {/* Compare Dialog */}
-        <CompareDialog />
+        <CompareDialogLazy />
       </>
     );
   }
@@ -269,7 +269,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
       <div className="h-16" />
 
       {/* Compare Dialog */}
-      <CompareDialog />
+      <CompareDialogLazy />
     </>
   );
 }

@@ -1,13 +1,13 @@
 'use client';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { getPokemonList, getPokemon } from '@/lib/api/pokeapi';
-import type { Pokemon } from '@/lib/types/pokemon';
+import { getPokemonList, getPokemonSummary } from '@/lib/api/pokeapi';
+import type { PokemonSummary } from '@/lib/types/pokemon';
 
 const POKEMON_PER_PAGE = 24;
 
 interface UsePokemonListResult {
-  pokemon: Pokemon[];
+  pokemon: PokemonSummary[];
   isLoading: boolean;
   isError: boolean;
   error: Error | null;
@@ -33,7 +33,7 @@ export function usePokemonList(): UsePokemonListResult {
 
       // Загружаем детали каждого покемона
       const pokemonDetails = await Promise.all(
-        listResponse.results.map((item) => getPokemon(item.name))
+        listResponse.results.map((item) => getPokemonSummary(item.name))
       );
 
       return {
@@ -43,7 +43,7 @@ export function usePokemonList(): UsePokemonListResult {
     },
     getNextPageParam: (lastPage) => lastPage.nextOffset,
     initialPageParam: 0,
-    staleTime: 1000 * 60 * 10, // 10 минут
+    staleTime: Infinity, // первая страница приходит в HTML, перезапрашивать её незачем
   });
 
   // Собираем всех покемонов из всех страниц
