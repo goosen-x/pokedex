@@ -9,6 +9,7 @@ const footerLinks = [
   { href: "#pokemon", label: "Pokemon" },
   { href: "#faq", label: "FAQ" },
   { href: "/pokemon", label: "Pokedex" },
+  { href: "/wall", label: "Wall" },
   { href: "/quiz", label: "Quiz" },
 ];
 

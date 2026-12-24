@@ -22,6 +22,7 @@ This is a Pokedex web application built with Next.js 16 (App Router), React 19, 
 |-------|-------------|
 | `/` | Home page with Pokemon grid, search, and type filter |
 | `/pokemon/[id]` | Pokemon detail page with stats, evolution, moves |
+| `/wall` | Endless draggable wall of all Pokemon |
 | `/quiz` | "Who's That Pokemon?" silhouette guessing game |
 
 ## Project Structure

@@ -103,6 +103,20 @@ export async function getPokemonSpecies(
 }
 
 /**
+ * Получить имена всех видов по порядку номеров
+ */
+export async function getSpeciesNames(limit: number): Promise<string[]> {
+  const response = await fetch(`${BASE_URL}/pokemon-species?limit=${limit}`);
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch pokemon species list');
+  }
+
+  const data: PokemonListResponse = await response.json();
+  return data.results.map((item) => item.name);
+}
+
+/**
  * Получить цепочку эволюции по ID
  */
 export async function getEvolutionChain(id: number): Promise<EvolutionChain> {

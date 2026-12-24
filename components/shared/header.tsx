@@ -26,6 +26,7 @@ interface HeaderProps {
 const appNavLinks = [
   { href: '/', label: 'Home' },
   { href: '/pokemon', label: 'All Pokemon' },
+  { href: '/wall', label: 'Wall' },
   { href: '/quiz', label: 'Quiz' },
 ];
 
