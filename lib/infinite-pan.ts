@@ -70,7 +70,16 @@ export function nearestCell(
 export function infinitePan(
   root: HTMLElement,
   stage: HTMLElement,
-  { wheel, onRange }: { wheel: boolean; onRange: (range: PanRange) => void },
+  {
+    wheel,
+    drift,
+    onRange,
+  }: {
+    wheel: boolean
+    /** Slow movement of its own, pixels per second. Stops for a drag, focus and reduced motion. */
+    drift: number
+    onRange: (range: PanRange) => void
+  },
 ): InfinitePan {
   const calm = matchMedia("(prefers-reduced-motion: reduce)")
   const events = new AbortController()
@@ -87,6 +96,15 @@ export function infinitePan(
   let seen = ""
   let drag: { id: number; x: number; y: number; at: number } | null = null
   let dragged = false
+  let onScreen = true
+
+  const drifting = () =>
+    drift > 0 &&
+    onScreen &&
+    !drag &&
+    !calm.matches &&
+    // A press with the mouse also leaves focus on a link, only the keyboard counts
+    !root.matches(":focus-visible, :has(:focus-visible)")
 
   function draw() {
     stage.style.translate = `${x}px ${y}px`
@@ -112,8 +130,16 @@ export function infinitePan(
 
   // Exponential decay: from any moment the stage still travels velocity × glide.
   function tick(now: number) {
-    const left = Math.exp(-Math.max(0, now - time) / glide)
+    const passed = Math.max(0, now - time)
+    const left = Math.exp(-passed / glide)
     time = now
+    const drifts = drifting()
+    if (drifts) {
+      // After a pause of the page the grid goes on from the same place
+      const step = (drift * Math.min(passed, 50)) / 1000
+      x -= step
+      y -= step / 3
+    }
     x += vx * glide * (1 - left)
     y += vy * glide * (1 - left)
     vx *= left
@@ -122,6 +148,7 @@ export function infinitePan(
       x += vx * glide
       y += vy * glide
       stop()
+      if (drifts) frame = requestAnimationFrame(tick)
     } else {
       frame = requestAnimationFrame(tick)
     }
@@ -194,7 +221,10 @@ export function infinitePan(
     const held = event.timeStamp - drag.at > 80
     drag = null
     delete root.dataset.dragging
-    if (!dragged) return
+    if (!dragged) {
+      if (drifting()) run()
+      return
+    }
     if (held || calm.matches || event.type === "pointercancel") stop()
     const slow = Math.min(1, MAX_SPEED / (Math.hypot(vx, vy) || 1))
     vx *= slow
@@ -264,6 +294,12 @@ export function infinitePan(
   })
   resize.observe(root)
 
+  const visibility = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting
+    if (drifting()) run()
+  })
+  if (drift) visibility.observe(root)
+
   return {
     moveTo(column, row) {
       stop()
@@ -274,6 +310,7 @@ export function infinitePan(
     destroy() {
       cancelAnimationFrame(frame)
       resize.disconnect()
+      visibility.disconnect()
       events.abort()
     },
   }

@@ -34,6 +34,10 @@ export interface InfiniteGridProps {
   cellSize?: string
   /** Move the grid with the wheel. The page does not scroll while the pointer is over the grid. */
   wheel?: boolean
+  /** Slow movement of its own, pixels per second. */
+  drift?: number
+  /** Background: hidden from assistive technology and the Tab key, the pointer still works. */
+  decorative?: boolean
   label?: string
   instructions?: string
   className?: string
@@ -43,6 +47,8 @@ export function InfiniteGrid({
   items,
   cellSize = "clamp(7rem, 16cqi, 13rem)",
   wheel = false,
+  drift = 0,
+  decorative = false,
   label = "Infinite grid",
   instructions = "Drag or use the arrow keys to move the grid.",
   className,
@@ -60,11 +66,12 @@ export function InfiniteGrid({
     if (!root.current || !stage.current) return
     const moving = infinitePan(root.current, stage.current, {
       wheel,
+      drift,
       onRange: setRange,
     })
     pan.current = moving
     return () => moving.destroy()
-  }, [wheel])
+  }, [wheel, drift])
 
   function reveal(index: number) {
     if (!pan.current) return
@@ -101,37 +108,45 @@ export function InfiniteGrid({
     <div
       ref={root}
       data-slot="infinite-grid"
-      role="group"
-      aria-label={label}
-      aria-describedby={id}
-      tabIndex={0}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : {
+            role: "group",
+            "aria-label": label,
+            "aria-describedby": id,
+            tabIndex: 0,
+          })}
       className={cn(
         "@container relative h-128 max-h-[80svh] w-full cursor-grab touch-none select-none overflow-clip rounded-xl bg-muted text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset data-dragging:cursor-grabbing",
         className,
       )}
       style={{ "--cell": cellSize } as CSSProperties}
     >
-      <p id={id} className="sr-only">
-        {instructions}
-      </p>
-      {/* Every item once for assistive technology. The endless copies below are hidden from it. */}
-      <ul className="sr-only">
-        {items.map((item, index) => (
-          <li key={item.id}>
-            {item.href ? (
-              <a
-                href={item.href}
-                onFocus={() => reveal(index)}
-                onBlur={() => setActive("")}
-              >
-                {item.label}
-              </a>
-            ) : (
-              item.label
-            )}
-          </li>
-        ))}
-      </ul>
+      {!decorative && (
+        <>
+          <p id={id} className="sr-only">
+            {instructions}
+          </p>
+          {/* Every item once for assistive technology. The endless copies below are hidden from it. */}
+          <ul className="sr-only">
+            {items.map((item, index) => (
+              <li key={item.id}>
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    onFocus={() => reveal(index)}
+                    onBlur={() => setActive("")}
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  item.label
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <div
         ref={stage}
         aria-hidden="true"

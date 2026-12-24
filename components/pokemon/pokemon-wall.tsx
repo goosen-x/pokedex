@@ -5,6 +5,7 @@ import Image, { getImageProps } from 'next/image';
 import { InfiniteGrid } from '@/components/ui/infinite-grid';
 import { formatPokemonName, getPokemonImageUrl } from '@/lib/api/pokeapi';
 import { itemAt, rowShift } from '@/lib/infinite-pan';
+import { cn } from '@/lib/utils';
 import { useImageStyleStore, type ImageStyle } from '@/stores/image-style-store';
 
 const artwork = (id: number, style: ImageStyle) => ({
@@ -107,31 +108,47 @@ function Artwork({ id, style, onReady }: ArtworkProps) {
   );
 }
 
-export function PokemonWall({ names }: { names: string[] }) {
+/** Without names the pictures are a decoration and need no label. */
+function useWallItems(count: number, names?: string[]) {
   const style = useImageStyleStore((state) => state.style);
-  const items = useMemo(() => {
-    const shift = rowShift(names.length);
-    return names.map((name, index) => ({
+
+  return useMemo(() => {
+    const shift = rowShift(count);
+    return Array.from({ length: count }, (_, index) => ({
       id: String(index + 1),
-      label: formatPokemonName(name),
+      label: names ? formatPokemonName(names[index]) : '',
       href: `/pokemon/${index + 1}`,
       content: (
         <Artwork
           key={style}
           id={index + 1}
           style={style}
-          onReady={() => preloadAround(index, names.length, shift, style)}
+          onReady={() => preloadAround(index, count, shift, style)}
         />
       ),
     }));
-  }, [names, style]);
+  }, [count, names, style]);
+}
 
+export function PokemonWall({ names }: { names: string[] }) {
   return (
     <InfiniteGrid
-      items={items}
+      items={useWallItems(names.length, names)}
       wheel
       label="Pokemon wall"
       className="h-[calc(100svh-4rem)] max-h-none rounded-none bg-background"
+    />
+  );
+}
+
+/** The first generation slowly floating behind a hero. On a phone only a sideways drag moves it, the page scrolls as usual. */
+export function PokemonBackdrop({ className }: { className?: string }) {
+  return (
+    <InfiniteGrid
+      items={useWallItems(151)}
+      drift={16}
+      decorative
+      className={cn('h-full max-h-none touch-pan-y rounded-none bg-background', className)}
     />
   );
 }
