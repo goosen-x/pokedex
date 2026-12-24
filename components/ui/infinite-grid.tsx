@@ -36,6 +36,8 @@ export interface InfiniteGridProps {
   wheel?: boolean
   /** Slow movement of its own, pixels per second. */
   drift?: number
+  /** Key in sessionStorage to open the grid in the place where the visitor left it. */
+  remember?: string
   /** Background: hidden from assistive technology and the Tab key, the pointer still works. */
   decorative?: boolean
   label?: string
@@ -48,6 +50,7 @@ export function InfiniteGrid({
   cellSize = "clamp(7rem, 16cqi, 13rem)",
   wheel = false,
   drift = 0,
+  remember,
   decorative = false,
   label = "Infinite grid",
   instructions = "Drag or use the arrow keys to move the grid.",
@@ -67,11 +70,12 @@ export function InfiniteGrid({
     const moving = infinitePan(root.current, stage.current, {
       wheel,
       drift,
+      remember,
       onRange: setRange,
     })
     pan.current = moving
     return () => moving.destroy()
-  }, [wheel, drift])
+  }, [wheel, drift, remember])
 
   function reveal(index: number) {
     if (!pan.current) return

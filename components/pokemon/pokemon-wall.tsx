@@ -18,9 +18,14 @@ const artwork = (id: number, style: ImageStyle) => ({
 
 /** The server lets one visitor make 30 requests per second, so the wall asks for 25 pictures at most. */
 const PACE_MS = 40;
+/** Behind the hero it leaves more room for the rest of the page. */
+const BACKDROP_PACE_MS = 60;
 const RETRIES = 3;
 
-type Job = () => void;
+interface Job {
+  run: () => void;
+  pause: number;
+}
 
 const requested = new Set<string>();
 const visible: Job[] = [];
@@ -31,8 +36,14 @@ function runNext() {
   const job = visible.shift() ?? ahead.shift();
   running = Boolean(job);
   if (!job) return;
-  job();
-  setTimeout(runNext, PACE_MS);
+  job.run();
+  setTimeout(runNext, job.pause);
+}
+
+/** The page itself goes first. */
+function start() {
+  if (document.readyState === 'complete') setTimeout(runNext, 0);
+  else window.addEventListener('load', runNext, { once: true });
 }
 
 /** Returns a function that takes the job back, for Pokemon that left the screen before their turn. */
@@ -40,7 +51,7 @@ function enqueue(queue: Job[], job: Job) {
   queue.push(job);
   if (!running) {
     running = true;
-    setTimeout(runNext, 0);
+    start();
   }
   return () => {
     const index = queue.indexOf(job);
@@ -52,14 +63,17 @@ function enqueue(queue: Job[], job: Job) {
 function preloadAround(index: number, count: number, shift: number, style: ImageStyle) {
   for (const [column, row] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const id = itemAt(index + column, row, count, shift) + 1;
-    enqueue(ahead, () => {
-      const { props } = getImageProps(artwork(id, style));
-      if (requested.has(props.src)) return;
-      requested.add(props.src);
-      const image = new window.Image();
-      image.sizes = props.sizes ?? '';
-      image.srcset = props.srcSet ?? '';
-      image.src = props.src;
+    const { props } = getImageProps(artwork(id, style));
+    if (requested.has(props.src)) continue;
+    requested.add(props.src);
+    enqueue(ahead, {
+      pause: PACE_MS,
+      run: () => {
+        const image = new window.Image();
+        image.sizes = props.sizes ?? '';
+        image.srcset = props.srcSet ?? '';
+        image.src = props.src;
+      },
     });
   }
 }
@@ -67,10 +81,11 @@ function preloadAround(index: number, count: number, shift: number, style: Image
 interface ArtworkProps {
   id: number;
   style: ImageStyle;
-  onReady: () => void;
+  pause: number;
+  onReady?: () => void;
 }
 
-function Artwork({ id, style, onReady }: ArtworkProps) {
+function Artwork({ id, style, pause, onReady }: ArtworkProps) {
   const key = getImageProps(artwork(id, style)).props.src;
   // A picture that was asked for before comes from the browser cache and does not wait
   const [started, setStarted] = useState(() => requested.has(key));
@@ -79,11 +94,14 @@ function Artwork({ id, style, onReady }: ArtworkProps) {
 
   useEffect(() => {
     if (started) return;
-    return enqueue(visible, () => {
-      requested.add(key);
-      setStarted(true);
+    return enqueue(visible, {
+      pause,
+      run: () => {
+        requested.add(key);
+        setStarted(true);
+      },
     });
-  }, [key, started]);
+  }, [key, started, pause]);
 
   if (!started) return null;
 
@@ -95,7 +113,7 @@ function Artwork({ id, style, onReady }: ArtworkProps) {
       loading="eager"
       onLoad={() => {
         setLoaded(true);
-        onReady();
+        onReady?.();
       }}
       onError={() => {
         if (attempt < RETRIES) {
@@ -123,7 +141,8 @@ function useWallItems(count: number, names?: string[]) {
           key={style}
           id={index + 1}
           style={style}
-          onReady={() => preloadAround(index, count, shift, style)}
+          pause={names ? PACE_MS : BACKDROP_PACE_MS}
+          onReady={names && (() => preloadAround(index, count, shift, style))}
         />
       ),
     }));
@@ -135,6 +154,7 @@ export function PokemonWall({ names }: { names: string[] }) {
     <InfiniteGrid
       items={useWallItems(names.length, names)}
       wheel
+      remember="pokemon-wall"
       label="Pokemon wall"
       className="h-[calc(100svh-4rem)] max-h-none rounded-none bg-background"
     />

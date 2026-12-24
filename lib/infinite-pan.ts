@@ -73,11 +73,14 @@ export function infinitePan(
   {
     wheel,
     drift,
+    remember,
     onRange,
   }: {
     wheel: boolean
     /** Slow movement of its own, pixels per second. Stops for a drag, focus and reduced motion. */
     drift: number
+    /** Key in sessionStorage. The grid opens in the place where the visitor left it. */
+    remember?: string
     onRange: (range: PanRange) => void
   },
 ): InfinitePan {
@@ -286,6 +289,12 @@ export function infinitePan(
     if (cell) {
       x *= next / cell
       y *= next / cell
+    } else if (remember) {
+      const [column, row] = (sessionStorage.getItem(remember) ?? "0 0")
+        .split(" ")
+        .map(Number)
+      x = -(column || 0) * next
+      y = -(row || 0) * next
     }
     cell = next
     width = root.clientWidth
@@ -293,6 +302,14 @@ export function infinitePan(
     draw()
   })
   resize.observe(root)
+
+  // Leaving by a link closes the page without destroy()
+  const save = () => {
+    if (remember && cell) {
+      sessionStorage.setItem(remember, `${-x / cell} ${-y / cell}`)
+    }
+  }
+  addEventListener("pagehide", save, { signal: events.signal })
 
   const visibility = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting
@@ -308,6 +325,7 @@ export function infinitePan(
     center: () =>
       cell ? { column: -x / cell, row: -y / cell } : { column: 0, row: 0 },
     destroy() {
+      save()
       cancelAnimationFrame(frame)
       resize.disconnect()
       visibility.disconnect()
