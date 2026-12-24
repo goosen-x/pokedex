@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useCompareStore } from '@/stores/compare-store';
+import { ImageStyleToggle } from '@/components/shared/image-style-toggle';
 import { CompareDialog } from '@/components/pokemon/compare-dialog';
 import { cn } from '@/lib/utils';
 
@@ -94,6 +95,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
             </nav>
 
             <div className="flex items-center gap-2 sm:gap-3">
+              <ImageStyleToggle />
               <Link href="/quiz" className="hidden sm:block">
                 <Button variant="outline" size="sm">Play Quiz</Button>
               </Link>
@@ -191,6 +193,8 @@ export function Header({ variant = 'default' }: HeaderProps) {
               </Link>
             ))}
 
+            <ImageStyleToggle />
+
             {/* Compare Button */}
             <Button
               variant="outline"
@@ -209,6 +213,8 @@ export function Header({ variant = 'default' }: HeaderProps) {
               )}
             </Button>
           </nav>
+
+          <ImageStyleToggle className="ml-auto mr-2 md:hidden" />
 
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>

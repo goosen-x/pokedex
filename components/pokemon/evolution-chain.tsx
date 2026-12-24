@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
+import { PokemonImage } from '@/components/pokemon/pokemon-image';
 import Link from 'next/link';
 import { ArrowRight, ArrowDown } from 'lucide-react';
 import type { EvolutionChain as EvolutionChainType, EvolutionChainLink } from '@/lib/types/pokemon';
-import { getPokemonImageUrl, formatPokemonName, extractPokemonId } from '@/lib/api/pokeapi';
+import { formatPokemonName, extractPokemonId } from '@/lib/api/pokeapi';
 import { cn } from '@/lib/utils';
 
 interface EvolutionChainProps {
@@ -87,8 +87,8 @@ export function EvolutionChain({ chain, currentPokemonId }: EvolutionChainProps)
                 )}
               >
                 <div className="relative h-16 w-16">
-                  <Image
-                    src={getPokemonImageUrl(pokemonId)}
+                  <PokemonImage
+                    pokemonId={pokemonId}
                     alt={evo.link.species.name}
                     fill
                     className="object-contain"

@@ -1,13 +1,12 @@
 'use client';
 
 import { memo, useCallback } from 'react';
-import Image from 'next/image';
+import { PokemonImage } from '@/components/pokemon/pokemon-image';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import {
   formatPokemonName,
-  getPokemonImageUrl,
   getPokemon,
   getPokemonSpecies,
 } from '@/lib/api/pokeapi';
@@ -72,8 +71,8 @@ export const PokemonCard = memo(function PokemonCard({ pokemon }: PokemonCardPro
 
         {/* Right side: Pokemon Image */}
         <div className="relative h-20 w-20 flex-shrink-0">
-          <Image
-            src={getPokemonImageUrl(pokemon.id)}
+          <PokemonImage
+            pokemonId={pokemon.id}
             alt={pokemon.name}
             fill
             className="object-contain transition-transform group-hover:scale-110"

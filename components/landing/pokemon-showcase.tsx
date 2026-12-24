@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import { PokemonImage } from "@/components/pokemon/pokemon-image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getPokemon, getPokemonImageUrl, formatPokemonName } from "@/lib/api/pokeapi";
+import { getPokemon, formatPokemonName } from "@/lib/api/pokeapi";
 import { TYPE_BG_COLORS, POKEMON_TYPES, type PokemonTypeName } from "@/lib/types/pokemon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Marquee } from "@/components/ui/marquee";
@@ -72,8 +72,8 @@ function PokemonCard({ id }: { id: number }) {
         )}
       >
         <div className="flex justify-center">
-          <Image
-            src={getPokemonImageUrl(pokemon.id)}
+          <PokemonImage
+            pokemonId={pokemon.id}
             alt={pokemon.name}
             width={80}
             height={80}

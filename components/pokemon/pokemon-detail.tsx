@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { PokemonImage } from '@/components/pokemon/pokemon-image';
 import Link from 'next/link';
 import { ArrowLeft, Heart } from 'lucide-react';
 import { usePokemon } from '@/hooks/use-pokemon';
@@ -19,7 +19,6 @@ import {
   formatWeightImperial,
   formatHeight,
   formatWeight,
-  getPokemonImageUrl,
   getEnglishGenus,
   getEnglishFlavorText,
   formatGenderRate,
@@ -106,8 +105,8 @@ export function PokemonDetail({ id }: PokemonDetailProps) {
           {/* Image + Description */}
           <div className="flex flex-col sm:flex-row gap-6 mb-6">
             <div className="relative w-32 h-32 flex-shrink-0 bg-muted/30 rounded-2xl mx-auto sm:mx-0">
-              <Image
-                src={getPokemonImageUrl(pokemon.id)}
+              <PokemonImage
+                pokemonId={pokemon.id}
                 alt={pokemon.name}
                 fill
                 className="object-contain p-2"

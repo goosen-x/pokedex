@@ -1,7 +1,6 @@
 'use client';
 
-import Image from 'next/image';
-import { getPokemonImageUrl } from '@/lib/api/pokeapi';
+import { PokemonImage } from '@/components/pokemon/pokemon-image';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -31,8 +30,8 @@ export function PokemonSilhouette({
 
     return (
       <div className="relative h-full w-full flex items-center justify-center">
-        <Image
-          src={getPokemonImageUrl(pokemonId)}
+        <PokemonImage
+          pokemonId={pokemonId}
           alt="Who's that Pokemon?"
           fill
           className={cn(
@@ -59,8 +58,8 @@ export function PokemonSilhouette({
 
   return (
     <div className={cn('relative flex items-center justify-center', containerSize)}>
-      <Image
-        src={getPokemonImageUrl(pokemonId)}
+      <PokemonImage
+        pokemonId={pokemonId}
         alt="Who's that Pokemon?"
         width={imageSize}
         height={imageSize}

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import { PokemonImage } from "@/components/pokemon/pokemon-image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getPokemon, getPokemonImageUrl, formatPokemonName } from "@/lib/api/pokeapi";
+import { getPokemon, formatPokemonName } from "@/lib/api/pokeapi";
 import { TYPE_BG_COLORS, type PokemonTypeName } from "@/lib/types/pokemon";
 import { cn } from "@/lib/utils";
 
@@ -37,8 +37,8 @@ export function LogoCloud() {
                 "text-white"
               )}
             >
-              <Image
-                src={getPokemonImageUrl(pokemon.id)}
+              <PokemonImage
+                pokemonId={pokemon.id}
                 alt={pokemon.name}
                 width={24}
                 height={24}

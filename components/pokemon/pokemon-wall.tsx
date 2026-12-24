@@ -5,9 +5,10 @@ import Image, { getImageProps } from 'next/image';
 import { InfiniteGrid } from '@/components/ui/infinite-grid';
 import { formatPokemonName, getPokemonImageUrl } from '@/lib/api/pokeapi';
 import { itemAt, rowShift } from '@/lib/infinite-pan';
+import { useImageStyleStore, type ImageStyle } from '@/stores/image-style-store';
 
-const artwork = (id: number) => ({
-  src: getPokemonImageUrl(id, 'home'),
+const artwork = (id: number, style: ImageStyle) => ({
+  src: getPokemonImageUrl(id, style),
   alt: '',
   width: 512,
   height: 512,
@@ -17,15 +18,15 @@ const artwork = (id: number) => ({
 /** Pokemon that fly past during a sharp flick leave the screen before this and are not requested. */
 const SETTLE_MS = 120;
 
-const requested = new Set<number>();
+const requested = new Set<string>();
 
 /** Load the pictures around a visible one, so they are ready before the wall gets there. */
-function preloadAround(index: number, count: number, shift: number) {
+function preloadAround(index: number, count: number, shift: number, style: ImageStyle) {
   for (const [column, row] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const id = itemAt(index + column, row, count, shift) + 1;
-    if (requested.has(id)) continue;
-    requested.add(id);
-    const { props } = getImageProps(artwork(id));
+    const { props } = getImageProps(artwork(id, style));
+    if (requested.has(props.src)) continue;
+    requested.add(props.src);
     const image = new window.Image();
     image.sizes = props.sizes ?? '';
     image.srcset = props.srcSet ?? '';
@@ -33,7 +34,13 @@ function preloadAround(index: number, count: number, shift: number) {
   }
 }
 
-function Artwork({ id, onReady }: { id: number; onReady: () => void }) {
+interface ArtworkProps {
+  id: number;
+  style: ImageStyle;
+  onReady: () => void;
+}
+
+function Artwork({ id, style, onReady }: ArtworkProps) {
   const [settled, setSettled] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -52,7 +59,7 @@ function Artwork({ id, onReady }: { id: number; onReady: () => void }) {
 
   return (
     <Image
-      {...artwork(id)}
+      {...artwork(id, style)}
       alt=""
       loading="eager"
       onLoad={show}
@@ -63,6 +70,7 @@ function Artwork({ id, onReady }: { id: number; onReady: () => void }) {
 }
 
 export function PokemonWall({ names }: { names: string[] }) {
+  const style = useImageStyleStore((state) => state.style);
   const items = useMemo(() => {
     const shift = rowShift(names.length);
     return names.map((name, index) => ({
@@ -71,12 +79,14 @@ export function PokemonWall({ names }: { names: string[] }) {
       href: `/pokemon/${index + 1}`,
       content: (
         <Artwork
+          key={style}
           id={index + 1}
-          onReady={() => preloadAround(index, names.length, shift)}
+          style={style}
+          onReady={() => preloadAround(index, names.length, shift, style)}
         />
       ),
     }));
-  }, [names]);
+  }, [names, style]);
 
   return (
     <InfiniteGrid

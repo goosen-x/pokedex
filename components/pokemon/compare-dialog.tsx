@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { PokemonImage } from '@/components/pokemon/pokemon-image';
 import { X } from 'lucide-react';
 import {
   Dialog,
@@ -26,7 +26,6 @@ import {
   formatPokemonId,
   formatHeight,
   formatWeight,
-  getPokemonImageUrl,
 } from '@/lib/api/pokeapi';
 import { TYPE_COLORS, TYPE_BG_COLORS, type Pokemon, type PokemonTypeName } from '@/lib/types/pokemon';
 import { cn } from '@/lib/utils';
@@ -113,8 +112,8 @@ function CompareSlot({ pokemon, slot, onRemove, showChart }: CompareSlotWithChar
 
           {/* Image */}
           <div className="relative h-20 w-20 flex-shrink-0 bg-muted/30 rounded-xl">
-            <Image
-              src={getPokemonImageUrl(pokemon.id)}
+            <PokemonImage
+              pokemonId={pokemon.id}
               alt={pokemon.name}
               fill
               className="object-contain p-1"

@@ -21,6 +21,7 @@ Modern Pokedex application built with Next.js 16, React 19, and TypeScript.
 - **"Who's That Pokemon?" Quiz** - guess Pokemon by silhouette
 - Responsive design (mobile-first)
 - Dark mode support
+- Two picture styles for the whole site: artwork and 3D (switch in the header)
 
 ## Routes
 
