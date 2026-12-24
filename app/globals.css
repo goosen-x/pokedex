@@ -297,6 +297,18 @@
   animation: pikachu-run 11s linear infinite;
 }
 
+/* Squares of AnimatedGridPattern: light up to --opacity and fade out */
+@keyframes grid-square {
+  to {
+    opacity: var(--opacity);
+  }
+}
+
+.animate-grid-square {
+  opacity: 0;
+  animation: grid-square ease-in-out infinite alternate;
+}
+
 .pixelated {
   image-rendering: pixelated;
   image-rendering: crisp-edges;

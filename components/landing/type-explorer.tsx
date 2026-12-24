@@ -1,9 +1,6 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import Link from 'next/link';
+import { HoverLink } from '@/components/shared/hover-link';
+import { Reveal } from '@/components/shared/reveal';
 import { POKEMON_TYPES, TYPE_BG_COLORS, type PokemonTypeName } from '@/lib/types/pokemon';
-import { staggerContainer, staggerItem, cardHover } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 
 const TYPE_ICONS: Record<PokemonTypeName, string> = {
@@ -31,13 +28,7 @@ export function TypeExplorer() {
   return (
     <section className="py-20 px-4 bg-white">
       <div className="container mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
+        <Reveal className="text-center mb-12 transition duration-500 ease-out not-data-shown:opacity-0 not-data-shown:translate-y-5">
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gradient">
             Explore by Type
           </h2>
@@ -45,25 +36,19 @@ export function TypeExplorer() {
             Discover Pokemon based on their elemental types.
             Each type has unique strengths and weaknesses.
           </p>
-        </motion.div>
+        </Reveal>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-          className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-3"
-        >
-          {POKEMON_TYPES.map((type) => (
-            <motion.div key={type} variants={staggerItem}>
-              <Link href={`/pokemon?type=${type}`}>
-                <motion.div
-                  variants={cardHover}
-                  initial="initial"
-                  whileHover="hover"
-                  whileTap="tap"
+        <Reveal className="group grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-3">
+          {POKEMON_TYPES.map((type, index) => (
+            <div
+              key={type}
+              className="transition duration-300 ease-out group-not-data-shown:opacity-0 group-not-data-shown:translate-y-5"
+              style={{ transitionDelay: `${100 + index * 100}ms` }}
+            >
+              <HoverLink href={`/pokemon?type=${type}`}>
+                <div
                   className={cn(
-                    'flex flex-col items-center justify-center p-4 rounded-xl cursor-pointer transition-shadow',
+                    'flex flex-col items-center justify-center p-4 rounded-xl cursor-pointer transition duration-200 hover:scale-103 active:scale-98',
                     TYPE_BG_COLORS[type],
                     `hover:glow-md glow-${type}`
                   )}
@@ -72,11 +57,11 @@ export function TypeExplorer() {
                   <span className="text-white text-xs font-semibold capitalize">
                     {type}
                   </span>
-                </motion.div>
-              </Link>
-            </motion.div>
+                </div>
+              </HoverLink>
+            </div>
           ))}
-        </motion.div>
+        </Reveal>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "@/components/shared/hover-link";
 import { ArrowRight, Gamepad2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,13 +35,13 @@ export function Hero() {
         </p>
 
         <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto px-4 sm:px-0">
-          <Link href="/pokemon" className="w-full sm:w-auto">
+          <HoverLink href="/pokemon" className="w-full sm:w-auto">
             <Button size="lg" className="w-full sm:w-auto rounded-full px-8">
               Explore Pokedex
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-          </Link>
-          <Link href="/quiz" className="w-full sm:w-auto">
+          </HoverLink>
+          <HoverLink href="/quiz" className="w-full sm:w-auto">
             <Button
               size="lg"
               variant="outline"
@@ -50,7 +50,7 @@ export function Hero() {
               <Gamepad2 className="mr-2 h-4 w-4" />
               Play Quiz
             </Button>
-          </Link>
+          </HoverLink>
         </div>
 
         <LogoCloud />
