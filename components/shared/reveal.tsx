@@ -8,8 +8,9 @@ export function Reveal({ className, children }: { className?: string; children: 
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    // A fast scroll delivers several records at once, the first one may be stale
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       setShown(true);
       observer.disconnect();
     });
