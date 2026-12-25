@@ -99,7 +99,7 @@ npm run build
 npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the app.
+Open [http://localhost:3000](http://localhost:3000) to view the app. The live version is at [pokedex.gooselabs.ru](https://pokedex.gooselabs.ru).
 
 ## API
 

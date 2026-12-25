@@ -23,6 +23,7 @@ import {
   formatEggGroups,
 } from '@/lib/api/pokeapi';
 import { TYPE_BG_COLORS, TYPE_COLORS, type PokemonTypeName } from '@/lib/types/pokemon';
+import { TOTAL_POKEMON } from '@/lib/constants/generations';
 import { cn } from '@/lib/utils';
 
 interface PokemonDetailProps {
@@ -242,11 +243,13 @@ export function PokemonDetail({ id }: PokemonDetailProps) {
             All Pokemon
           </Button>
         </Link>
-        <Link href={`/pokemon/${pokemon.id + 1}`}>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <ArrowLeft className="h-4 w-4 rotate-180" />
-          </Button>
-        </Link>
+        {pokemon.id < TOTAL_POKEMON && (
+          <Link href={`/pokemon/${pokemon.id + 1}`}>
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <ArrowLeft className="h-4 w-4 rotate-180" />
+            </Button>
+          </Link>
+        )}
       </div>
     </div>
   );

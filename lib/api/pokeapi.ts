@@ -48,7 +48,8 @@ export async function getPokemon(idOrName: string | number): Promise<Pokemon> {
   const response = await fetch(`${BASE_URL}/pokemon/${idOrName}`);
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch pokemon: ${idOrName}`);
+    // cause tells a Pokemon that does not exist from a failure of the API
+    throw new Error(`Failed to fetch pokemon: ${idOrName}`, { cause: response.status });
   }
 
   const data: Pokemon = await response.json();

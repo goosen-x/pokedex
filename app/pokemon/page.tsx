@@ -6,6 +6,7 @@ import { getQueryClient } from '@/lib/query-client';
 import { prefetchPokemonList } from '@/lib/prefetch-pokemon';
 
 export const metadata = {
+  alternates: { canonical: '/pokemon' },
   title: 'Pokedex | Browse All Pokemon',
   description: 'Browse, search, and filter through all Pokemon. Find your favorite Pokemon by name or type.',
 };

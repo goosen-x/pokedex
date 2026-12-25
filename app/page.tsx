@@ -9,6 +9,7 @@ import { Footer } from "@/components/landing/footer";
 
 export const metadata = {
   title: "Pokedex | Your Ultimate Pokemon Companion",
+  alternates: { canonical: "/" },
   description:
     "Explore 1000+ Pokemon, compare stats, learn about evolutions, and test your knowledge with our interactive quiz game.",
 };

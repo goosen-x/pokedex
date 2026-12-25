@@ -4,6 +4,7 @@ import { getSpeciesNames } from '@/lib/api/pokeapi';
 import { TOTAL_POKEMON } from '@/lib/constants/generations';
 
 export const metadata = {
+  alternates: { canonical: '/wall' },
   title: 'Pokedex | Pokemon Wall',
   description: 'Drag an endless wall of all 1025 Pokemon in any direction and open the one you like.',
 };
