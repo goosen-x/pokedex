@@ -2,7 +2,7 @@ name: Build
 
 # PR: проверки и пробная сборка образа.
 # Push в main: то же самое, затем готовый образ уходит в ghcr.io.
-# Выкладка: ssh goosen /root/pokedex/deploy.sh (скачивает образ этого коммита и перезапускает сайт).
+# Выкладка: ssh goosen /root/pokedex/deploy/deploy.sh (скачивает образ этого коммита и перезапускает сайт).
 on:
   push:
     branches: [main]

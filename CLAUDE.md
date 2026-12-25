@@ -111,7 +111,7 @@ npm run lint     # ESLint check
 
 ## Build and deploy
 
-GitHub Actions (`.github/workflows/build.yml`) checks types, builds the site and pushes the image to `ghcr.io/goosen-x/pokedex` after a push to `main`. Then `ssh goosen /root/pokedex/deploy/deploy.sh` downloads the image and restarts the site. Resized pictures and answers of PokeAPI live in a Docker volume and survive a deploy.
+GitHub Actions (`.github/workflows/build.yml`) checks types, builds the site and pushes the image to `ghcr.io/goosen-x/pokedex` after a push to `main`. Then `ssh goosen /root/pokedex/deploy/deploy.sh` downloads the image and restarts the site; if the new version does not come up, the script puts the previous one back. Resized pictures and answers of PokeAPI live in a Docker volume and survive a deploy.
 
 ## Adding shadcn/ui Components
 

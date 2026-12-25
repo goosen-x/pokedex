@@ -26,8 +26,10 @@ const keepForMinute = unstable_cache(async () => true, ['pokemon-failed'], { rev
  * PokeAPI не ответил: браузер загрузит данные сам, но страницу без них нельзя хранить месяц
  */
 async function forgetIfFailed(queryClient: QueryClient) {
-  const queries = queryClient.getQueryCache().getAll();
-  if (queries.some((query) => query.state.status !== 'success')) await keepForMinute();
+  const failed = queryClient.getQueryCache().getAll().filter((query) => query.state.status !== 'success');
+  if (failed.length === 0) return;
+  console.error('PokeAPI did not answer:', failed.map((query) => query.queryKey.join('/')).join(', '), failed[0].state.error);
+  await keepForMinute();
 }
 
 interface PokemonPage {
