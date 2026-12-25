@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink } from "@/components/shared/hover-link";
 import Image from "next/image";
 import { Github, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export function Footer() {
       <div className="max-w-screen-xl mx-auto px-6 py-12">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
+          <HoverLink href="/" className="flex items-center gap-2">
             <Image
               src="/pokeball.svg"
               alt="Pokedex"
@@ -33,18 +33,18 @@ export function Footer() {
               className="rounded-full"
             />
             <span className="text-xl font-bold">Pokedex</span>
-          </Link>
+          </HoverLink>
 
           {/* Links */}
           <nav className="flex flex-wrap items-center justify-center gap-6">
             {footerLinks.map((link) => (
-              <Link
+              <HoverLink
                 key={link.href}
                 href={link.href}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {link.label}
-              </Link>
+              </HoverLink>
             ))}
           </nav>
         </div>

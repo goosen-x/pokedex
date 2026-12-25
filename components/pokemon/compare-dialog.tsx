@@ -117,6 +117,7 @@ function CompareSlot({ pokemon, slot, onRemove, showChart }: CompareSlotWithChar
               alt={pokemon.name}
               fill
               className="object-contain p-1"
+              sizes="80px"
             />
           </div>
         </div>

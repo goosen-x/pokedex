@@ -76,7 +76,7 @@ function TestimonialCard({
         </div>
       </div>
       <p className="text-sm text-muted-foreground italic">
-        "{testimonial.testimonial}"
+        &quot;{testimonial.testimonial}&quot;
       </p>
     </div>
   );

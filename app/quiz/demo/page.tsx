@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Settings, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -50,7 +49,7 @@ function ResultBadge() {
   return (
     <div className="rounded-xl border-2 px-4 py-2 text-center border-red-500 bg-red-500/10">
       <p className="text-base font-bold mb-0.5 text-red-500">Wrong!</p>
-      <p className="text-sm text-muted-foreground">It's {mockPokemon.name} #{mockPokemon.id}</p>
+      <p className="text-sm text-muted-foreground">It&apos;s {mockPokemon.name} #{mockPokemon.id}</p>
     </div>
   );
 }

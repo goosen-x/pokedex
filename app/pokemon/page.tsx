@@ -10,6 +10,8 @@ export const metadata = {
   description: 'Browse, search, and filter through all Pokemon. Find your favorite Pokemon by name or type.',
 };
 
+export const revalidate = 2592000;
+
 export default async function PokedexPage() {
   const queryClient = getQueryClient();
 

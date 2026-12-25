@@ -118,7 +118,7 @@ export function QuizGame() {
         <CardContent className="h-full md:h-auto p-4 md:p-6 grid grid-rows-[1fr_auto_auto] md:block gap-3 md:space-y-6">
           {/* Title - only on desktop */}
           <h2 className="hidden md:block text-2xl font-bold text-center">
-            Who's that Pokémon?
+            Who&apos;s that Pokémon?
           </h2>
 
           {/* Image area - takes remaining space on mobile, fixed on desktop */}

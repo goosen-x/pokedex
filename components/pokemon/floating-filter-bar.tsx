@@ -23,7 +23,7 @@ import { useFilterStore } from '@/stores/filter-store';
 import { useCompareStore } from '@/stores/compare-store';
 import { useDebouncedCallback } from '@/hooks/use-debounce';
 import { useIsMobile } from '@/hooks/use-media-query';
-import { TYPE_COLORS, TYPE_BG_COLORS, POKEMON_TYPES, type PokemonTypeName } from '@/lib/types/pokemon';
+import { TYPE_BG_COLORS, POKEMON_TYPES, type PokemonTypeName } from '@/lib/types/pokemon';
 import { cn } from '@/lib/utils';
 
 const TYPE_ICONS: Record<PokemonTypeName, string> = {

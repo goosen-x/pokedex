@@ -282,6 +282,33 @@
   animation: marquee-vertical var(--duration) linear infinite;
 }
 
+/* Eight seconds of running across the screen, then three seconds of rest */
+@keyframes pikachu-run {
+  from {
+    transform: translateX(-80px);
+  }
+  72.73%,
+  to {
+    transform: translateX(calc(100vw + 80px));
+  }
+}
+
+.animate-pikachu-run {
+  animation: pikachu-run 11s linear infinite;
+}
+
+/* Squares of AnimatedGridPattern: light up to --opacity and fade out */
+@keyframes grid-square {
+  to {
+    opacity: var(--opacity);
+  }
+}
+
+.animate-grid-square {
+  opacity: 0;
+  animation: grid-square ease-in-out infinite alternate;
+}
+
 .pixelated {
   image-rendering: pixelated;
   image-rendering: crisp-edges;

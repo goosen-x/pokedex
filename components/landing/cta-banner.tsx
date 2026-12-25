@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "@/components/shared/hover-link";
 import { ArrowRight, Gamepad2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
@@ -22,7 +22,7 @@ export function CTABanner() {
 
         <div className="relative z-10 text-center text-white">
           <h2 className="text-2xl xs:text-3xl sm:text-4xl font-bold">
-            Ready to Catch 'Em All?
+            Ready to Catch &apos;Em All?
           </h2>
           <p className="mt-4 text-white/80 max-w-xl mx-auto">
             Start your Pokemon journey today. Explore the complete Pokedex,
@@ -30,7 +30,7 @@ export function CTABanner() {
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/pokemon" className="w-full sm:w-auto">
+            <HoverLink href="/pokemon" className="w-full sm:w-auto">
               <Button
                 size="lg"
                 className="w-full sm:w-auto bg-white text-purple-600 hover:bg-white/90 rounded-full px-8"
@@ -38,8 +38,8 @@ export function CTABanner() {
                 Explore Pokedex
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
-            </Link>
-            <Link href="/quiz" className="w-full sm:w-auto">
+            </HoverLink>
+            <HoverLink href="/quiz" className="w-full sm:w-auto">
               <Button
                 size="lg"
                 variant="outline"
@@ -48,7 +48,7 @@ export function CTABanner() {
                 <Gamepad2 className="mr-2 h-4 w-4" />
                 Play Quiz
               </Button>
-            </Link>
+            </HoverLink>
           </div>
         </div>
       </div>

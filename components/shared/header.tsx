@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { HoverLink } from '@/components/shared/hover-link';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sheet';
 import { useCompareStore } from '@/stores/compare-store';
 import { ImageStyleToggle } from '@/components/shared/image-style-toggle';
-import { CompareDialog } from '@/components/pokemon/compare-dialog';
+import { CompareDialogLazy } from '@/components/pokemon/compare-dialog-lazy';
 import { cn } from '@/lib/utils';
 
 interface HeaderProps {
@@ -40,26 +40,15 @@ const landingNavLinks = [
 ];
 
 export function Header({ variant = 'default' }: HeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  // The menu belongs to the page it was opened on, so it closes on the way to another page
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const mobileMenuOpen = menuPath === pathname;
+  const setMobileMenuOpen = (open: boolean) => setMenuPath(open ? pathname : null);
   const isLanding = variant === 'landing';
 
   const { pokemon1, pokemon2, setIsOpen } = useCompareStore();
   const compareCount = [pokemon1, pokemon2].filter(Boolean).length;
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
 
   const navLinks = isLanding ? landingNavLinks : appNavLinks;
 
@@ -70,7 +59,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
         <header className="fixed z-50 top-4 sm:top-6 inset-x-2 sm:inset-x-4 h-14 sm:h-16 bg-background/80 backdrop-blur-md border dark:border-slate-700/70 max-w-screen-xl mx-auto rounded-full">
           <div className="h-full flex items-center justify-between mx-auto px-3 sm:px-4">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2">
+            <HoverLink href="/" className="flex items-center gap-2">
               <Image
                 src="/pokeball.svg"
                 alt="Pokedex"
@@ -79,7 +68,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
                 className="rounded-full"
               />
               <span className="text-xl font-bold">Pokedex</span>
-            </Link>
+            </HoverLink>
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-6">
@@ -96,12 +85,12 @@ export function Header({ variant = 'default' }: HeaderProps) {
 
             <div className="flex items-center gap-2 sm:gap-3">
               <ImageStyleToggle />
-              <Link href="/quiz" className="hidden sm:block">
+              <HoverLink href="/quiz" className="hidden sm:block">
                 <Button variant="outline" size="sm">Play Quiz</Button>
-              </Link>
-              <Link href="/pokemon" className="hidden sm:block">
+              </HoverLink>
+              <HoverLink href="/pokemon" className="hidden sm:block">
                 <Button size="sm">Explore</Button>
-              </Link>
+              </HoverLink>
 
               {/* Mobile Menu */}
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -135,12 +124,12 @@ export function Header({ variant = 'default' }: HeaderProps) {
                       </a>
                     ))}
                     <div className="border-t my-4" />
-                    <Link href="/pokemon" onClick={() => setMobileMenuOpen(false)}>
+                    <HoverLink href="/pokemon" onClick={() => setMobileMenuOpen(false)}>
                       <Button className="w-full">Explore Pokedex</Button>
-                    </Link>
-                    <Link href="/quiz" onClick={() => setMobileMenuOpen(false)}>
+                    </HoverLink>
+                    <HoverLink href="/quiz" onClick={() => setMobileMenuOpen(false)}>
                       <Button variant="outline" className="w-full">Play Quiz</Button>
-                    </Link>
+                    </HoverLink>
                   </nav>
                 </SheetContent>
               </Sheet>
@@ -149,7 +138,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
         </header>
 
         {/* Compare Dialog */}
-        <CompareDialog />
+        <CompareDialogLazy />
       </>
     );
   }
@@ -165,7 +154,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
       >
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 z-10">
+          <HoverLink href="/" className="flex items-center gap-2 z-10">
             <Image
               src="/pokeball.svg"
               alt="Pokedex"
@@ -174,12 +163,12 @@ export function Header({ variant = 'default' }: HeaderProps) {
               className="rounded-lg"
             />
             <span className="text-xl font-bold">Pokedex</span>
-          </Link>
+          </HoverLink>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-6">
             {navLinks.map((link) => (
-              <Link
+              <HoverLink
                 key={link.href}
                 href={link.href}
                 className={cn(
@@ -190,7 +179,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
                 )}
               >
                 {link.label}
-              </Link>
+              </HoverLink>
             ))}
 
             <ImageStyleToggle />
@@ -229,7 +218,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
               </SheetHeader>
               <nav className="flex flex-col gap-2 mt-6">
                 {navLinks.map((link) => (
-                  <Link
+                  <HoverLink
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
@@ -241,7 +230,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
                     )}
                   >
                     {link.label}
-                  </Link>
+                  </HoverLink>
                 ))}
                 <Button
                   variant="outline"
@@ -269,7 +258,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
       <div className="h-16" />
 
       {/* Compare Dialog */}
-      <CompareDialog />
+      <CompareDialogLazy />
     </>
   );
 }

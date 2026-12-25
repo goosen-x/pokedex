@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { motion } from "framer-motion";
+import { HoverLink } from "@/components/shared/hover-link";
 import { ArrowRight, Gamepad2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,13 +35,13 @@ export function Hero() {
         </p>
 
         <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto px-4 sm:px-0">
-          <Link href="/pokemon" className="w-full sm:w-auto">
+          <HoverLink href="/pokemon" className="w-full sm:w-auto">
             <Button size="lg" className="w-full sm:w-auto rounded-full px-8">
               Explore Pokedex
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-          </Link>
-          <Link href="/quiz" className="w-full sm:w-auto">
+          </HoverLink>
+          <HoverLink href="/quiz" className="w-full sm:w-auto">
             <Button
               size="lg"
               variant="outline"
@@ -51,26 +50,20 @@ export function Hero() {
               <Gamepad2 className="mr-2 h-4 w-4" />
               Play Quiz
             </Button>
-          </Link>
+          </HoverLink>
         </div>
 
         <LogoCloud />
       </div>
 
       {/* Running Pikachu */}
-      <motion.img
+      {/* eslint-disable-next-line @next/next/no-img-element -- an animated GIF is served as it is */}
+      <img
         src="/pikachu-run.gif"
         alt="Running Pikachu"
-        className="absolute bottom-2 sm:bottom-4 left-0 z-10 pointer-events-none w-20 sm:w-24 h-auto pixelated"
-        animate={{
-          x: ['-80px', 'calc(100vw + 80px)'],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: 'linear',
-          repeatDelay: 3,
-        }}
+        width={500}
+        height={357}
+        className="animate-pikachu-run absolute bottom-2 sm:bottom-4 left-0 z-10 pointer-events-none w-20 sm:w-24 h-auto pixelated"
       />
     </section>
   );
