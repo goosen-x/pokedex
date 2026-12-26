@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils';
 import { useImageStyleStore, type ImageStyle } from '@/stores/image-style-store';
 
 const options: { value: ImageStyle; label: string; name: string }[] = [
-  { value: 'artwork', label: '2D', name: 'Show Pokemon as artwork' },
-  { value: 'home', label: '3D', name: 'Show Pokemon in 3D' },
+  { value: 'artwork', label: '2D', name: '2D: show Pokemon as artwork' },
+  { value: 'home', label: '3D', name: '3D: show Pokemon as models' },
 ];
 
 export function ImageStyleToggle({ className }: { className?: string }) {

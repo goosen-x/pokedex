@@ -27,7 +27,7 @@ export function Footer() {
           <HoverLink href="/" className="flex items-center gap-2">
             <Image
               src="/pokeball.svg"
-              alt="Pokedex"
+              alt=""
               width={32}
               height={32}
               className="rounded-full"
@@ -61,7 +61,7 @@ export function Footer() {
               href="https://pokeapi.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:underline"
+              className="text-primary underline underline-offset-4 hover:no-underline"
             >
               PokeAPI
             </a>

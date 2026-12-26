@@ -14,14 +14,14 @@ function PokemonCard({ id, name, type }: FamousPokemon) {
     <HoverLink href={`/pokemon/${id}`}>
       <div
         className={cn(
-          "flex-shrink-0 w-32 rounded-xl p-4 text-white transition-transform hover:scale-105",
+          "flex-shrink-0 w-32 rounded-xl p-4 transition-transform hover:scale-105",
           TYPE_BG_COLORS[type]
         )}
       >
         <div className="flex justify-center">
           <PokemonImage
             pokemonId={id}
-            alt={name}
+            alt=""
             width={80}
             height={80}
             className="drop-shadow-lg"

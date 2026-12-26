@@ -79,7 +79,7 @@ export function PokemonDetail({ id }: PokemonDetailProps) {
                   return (
                     <Badge
                       key={typeName}
-                      className={cn('capitalize text-white', TYPE_COLORS[typeName])}
+                      className={cn('capitalize', TYPE_COLORS[typeName])}
                     >
                       {typeName}
                     </Badge>
@@ -96,6 +96,8 @@ export function PokemonDetail({ id }: PokemonDetailProps) {
               className={cn(isSelected && 'text-red-500')}
               onClick={() => addToCompare(pokemon)}
               title={isSelected ? 'Added to compare' : 'Add to compare'}
+              aria-label="Compare"
+              aria-pressed={isSelected}
             >
               <Heart className={cn('h-5 w-5', isSelected && 'fill-current')} />
             </Button>
@@ -232,23 +234,21 @@ export function PokemonDetail({ id }: PokemonDetailProps) {
       {/* Navigation Buttons */}
       <div className="fixed bottom-6 left-1/2 flex -translate-x-1/2 gap-2 p-2 rounded-full bg-background/60 backdrop-blur-xl shadow-lg border">
         {pokemon.id > 1 && (
-          <Link href={`/pokemon/${pokemon.id - 1}`}>
-            <Button variant="ghost" size="icon" className="rounded-full">
+          <Button variant="ghost" size="icon" className="rounded-full" asChild>
+            <Link href={`/pokemon/${pokemon.id - 1}`} aria-label="Previous Pokemon">
               <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-        )}
-        <Link href="/pokemon">
-          <Button variant="ghost" className="rounded-full px-4">
-            All Pokemon
+            </Link>
           </Button>
-        </Link>
+        )}
+        <Button variant="ghost" className="rounded-full px-4" asChild>
+          <Link href="/pokemon">All Pokemon</Link>
+        </Button>
         {pokemon.id < TOTAL_POKEMON && (
-          <Link href={`/pokemon/${pokemon.id + 1}`}>
-            <Button variant="ghost" size="icon" className="rounded-full">
+          <Button variant="ghost" size="icon" className="rounded-full" asChild>
+            <Link href={`/pokemon/${pokemon.id + 1}`} aria-label="Next Pokemon">
               <ArrowLeft className="h-4 w-4 rotate-180" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         )}
       </div>
     </div>

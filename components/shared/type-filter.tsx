@@ -48,7 +48,7 @@ export function TypeFilter() {
           onClick={() => setSelectedType(type === selectedType ? null : type)}
           className={cn(
             'text-xs capitalize',
-            selectedType === type && `${TYPE_COLORS[type]} text-white border-transparent`
+            selectedType === type && `${TYPE_COLORS[type]} border-transparent`
           )}
         >
           {type}

@@ -54,7 +54,7 @@ export function TypeExplorer() {
                   )}
                 >
                   <span className="text-2xl mb-1">{TYPE_ICONS[type]}</span>
-                  <span className="text-white text-xs font-semibold capitalize">
+                  <span className="text-xs font-semibold capitalize">
                     {type}
                   </span>
                 </div>
