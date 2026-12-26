@@ -77,7 +77,7 @@ function FilterContent({ selectedType, onTypeSelect }: FilterContentProps) {
           className={cn(
             'flex flex-col items-center justify-center p-3 rounded-xl transition-all',
             selectedType === type
-              ? `${TYPE_BG_COLORS[type]} text-white ring-2 ring-offset-2 ring-offset-background`
+              ? `${TYPE_BG_COLORS[type]} ring-2 ring-offset-2 ring-offset-background`
               : 'bg-muted hover:bg-muted/80'
           )}
         >
@@ -126,6 +126,7 @@ export function FloatingFilterBar() {
       variant={selectedType ? 'default' : 'secondary'}
       size="icon"
       className="rounded-full h-10 w-10 flex-shrink-0"
+      aria-label="Filter by type"
     >
       <SlidersHorizontal className="h-4 w-4" />
     </Button>
@@ -140,6 +141,7 @@ export function FloatingFilterBar() {
           <Input
             type="text"
             placeholder="Search..."
+            aria-label="Search Pokemon"
             value={localSearch}
             onChange={handleSearchChange}
             className="pl-9 pr-8 h-10 rounded-full border-0 bg-muted/50 focus-visible:ring-1"
@@ -147,6 +149,7 @@ export function FloatingFilterBar() {
           {localSearch && (
             <button
               onClick={clearSearch}
+              aria-label="Clear search"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -160,7 +163,7 @@ export function FloatingFilterBar() {
             className={cn(
               'flex items-center gap-1 px-3 py-1.5 rounded-full cursor-pointer',
               TYPE_BG_COLORS[selectedType],
-              'text-white border-0'
+              'border-0'
             )}
             onClick={() => setSelectedType(null)}
           >

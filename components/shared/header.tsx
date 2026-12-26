@@ -62,7 +62,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
             <HoverLink href="/" className="flex items-center gap-2">
               <Image
                 src="/pokeball.svg"
-                alt="Pokedex"
+                alt=""
                 width={32}
                 height={32}
                 className="rounded-full"
@@ -95,7 +95,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
               {/* Mobile Menu */}
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" className="md:hidden">
+                  <Button variant="outline" size="icon" className="md:hidden" aria-label="Open menu">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
@@ -104,7 +104,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
                     <SheetTitle className="flex items-center gap-2">
                       <Image
                         src="/pokeball.svg"
-                        alt="Pokedex"
+                        alt=""
                         width={24}
                         height={24}
                         className="rounded-full"
@@ -157,7 +157,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
           <HoverLink href="/" className="flex items-center gap-2 z-10">
             <Image
               src="/pokeball.svg"
-              alt="Pokedex"
+              alt=""
               width={40}
               height={40}
               className="rounded-lg"
@@ -208,7 +208,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden z-10">
+              <Button variant="ghost" size="icon" className="md:hidden z-10" aria-label="Open menu">
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>

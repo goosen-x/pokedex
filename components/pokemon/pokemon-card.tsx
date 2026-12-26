@@ -35,7 +35,7 @@ export const PokemonCard = memo(function PokemonCard({ pokemon }: PokemonCardPro
                 <Badge
                   key={typeName}
                   className={cn(
-                    'rounded-full px-2 py-0.5 text-xs capitalize text-white',
+                    'rounded-full px-2 py-0.5 text-xs capitalize',
                     TYPE_COLORS[typeName]
                   )}
                 >
@@ -50,7 +50,7 @@ export const PokemonCard = memo(function PokemonCard({ pokemon }: PokemonCardPro
         <div className="relative h-20 w-20 flex-shrink-0">
           <PokemonImage
             pokemonId={pokemon.id}
-            alt={pokemon.name}
+            alt=""
             fill
             className="object-contain transition-transform group-hover:scale-110"
             sizes="80px"

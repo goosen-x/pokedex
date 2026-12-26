@@ -89,7 +89,7 @@ export function EvolutionChain({ chain, currentPokemonId }: EvolutionChainProps)
                 <div className="relative h-16 w-16">
                   <PokemonImage
                     pokemonId={pokemonId}
-                    alt={evo.link.species.name}
+                    alt=""
                     fill
                     className="object-contain"
                     sizes="64px"

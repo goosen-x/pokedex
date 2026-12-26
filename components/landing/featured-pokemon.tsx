@@ -63,7 +63,7 @@ export function FeaturedPokemon() {
                         whileHover="hover"
                         whileTap="tap"
                         className={cn(
-                          'relative rounded-2xl p-4 text-white overflow-hidden cursor-pointer',
+                          'relative rounded-2xl p-4 overflow-hidden cursor-pointer',
                           TYPE_BG_COLORS[primaryType]
                         )}
                       >
@@ -74,7 +74,7 @@ export function FeaturedPokemon() {
                         <div className="relative z-10 flex justify-center mb-2">
                           <PokemonImage
                             pokemonId={pokemon.id}
-                            alt={pokemon.name}
+                            alt=""
                             width={80}
                             height={80}
                             className="drop-shadow-lg"

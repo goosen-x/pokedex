@@ -18,13 +18,12 @@ export function LogoCloud() {
             href={`/pokemon/${id}`}
             className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-transform hover:scale-105",
-              TYPE_BG_COLORS[type],
-              "text-white"
+              TYPE_BG_COLORS[type]
             )}
           >
             <PokemonImage
               pokemonId={id}
-              alt={name}
+              alt=""
               width={24}
               height={24}
               className="w-6 h-6"

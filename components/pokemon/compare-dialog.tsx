@@ -71,6 +71,7 @@ function CompareSlot({ pokemon, slot, onRemove, showChart }: CompareSlotWithChar
       {/* Remove button */}
       <button
         onClick={onRemove}
+        aria-label="Remove from comparison"
         className="absolute top-2 right-2 z-10 p-1 rounded-full bg-muted/80 hover:bg-destructive hover:text-destructive-foreground transition-colors"
       >
         <X className="h-3.5 w-3.5" />
@@ -90,7 +91,7 @@ function CompareSlot({ pokemon, slot, onRemove, showChart }: CompareSlotWithChar
                 return (
                   <Badge
                     key={typeName}
-                    className={cn('capitalize text-white text-xs px-2 py-0', TYPE_COLORS[typeName])}
+                    className={cn('capitalize text-xs px-2 py-0', TYPE_COLORS[typeName])}
                   >
                     {typeName}
                   </Badge>
@@ -114,7 +115,7 @@ function CompareSlot({ pokemon, slot, onRemove, showChart }: CompareSlotWithChar
           <div className="relative h-20 w-20 flex-shrink-0 bg-muted/30 rounded-xl">
             <PokemonImage
               pokemonId={pokemon.id}
-              alt={pokemon.name}
+              alt=""
               fill
               className="object-contain p-1"
               sizes="80px"
